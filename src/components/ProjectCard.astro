@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+import { copy, type Lang } from '../i18n/content';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+const { project: p, lang } = Astro.props;
+const ui = copy[lang].ui;
+const kind = p.image.kind;
+---
+
+<article class="card">
+  <div
+    class:list={['card__media', `card__media--${kind}`, { 'card__media--contain': p.image.fit === 'contain' }]}
+    style={p.image.bg ? `background:${p.image.bg}` : undefined}
+  >
+    {kind === 'screen' && (
+      <Image src={p.image.src} alt={p.image.alt[lang]} widths={[480, 720, 960]} sizes="(min-width: 900px) 360px, 90vw" loading="lazy" />
+    )}
+    {kind === 'phone' && (
+      <>
+        <Image class="phone phone--a" src={p.image.src} alt={p.image.alt[lang]} widths={[220, 320]} sizes="140px" loading="lazy" />
+        {p.image2 && <Image class="phone phone--b" src={p.image2} alt="" widths={[220, 320]} sizes="140px" loading="lazy" />}
+      </>
+    )}
+    {kind === 'icon' && <Image class="icon" src={p.image.src} alt={p.image.alt[lang]} width={96} height={96} loading="lazy" />}
+  </div>
+
+  <div class="card__body">
+    <p class="card__badge">{p.badge[lang]}</p>
+    <h3>{p.name}</h3>
+    <p class="card__text">{p.description[lang]}</p>
+    <ul class="tags">
+      {p.tags.map((tag) => <li class="tag">{tag}</li>)}
+    </ul>
+    <div class="card__links">
+      {p.links.live && (
+        <a class="btn btn--ghost btn--sm" href={p.links.live} target="_blank" rel="noopener">
+          {ui.visit} ↗
+        </a>
+      )}
+      {p.links.repo && (
+        <a class="btn btn--ghost btn--sm" href={p.links.repo} target="_blank" rel="noopener">
+          {ui.viewCode} ↗
+        </a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgb(25 227 212 / 0.45);
+  }
+  .card__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .card__media--screen :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .card__media--contain :global(img) {
+    object-fit: contain;
+    object-position: center;
+  }
+  .card__media--icon {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(260px 160px at 50% 50%, rgb(25 227 212 / 0.14), transparent 70%), var(--surface-2);
+  }
+  .card__media--phone {
+    background: radial-gradient(300px 180px at 50% 40%, rgb(25 227 212 / 0.12), transparent 70%), var(--surface-2);
+  }
+  .card__media--phone :global(.phone) {
+    position: absolute;
+    top: 14%;
+    width: 30%;
+    height: auto;
+    border-radius: 16px;
+    border: 3px solid #0c1213;
+    box-shadow: 0 16px 40px -10px #000;
+  }
+  .card__media--phone :global(.phone--a) {
+    left: 24%;
+    z-index: 2;
+  }
+  .card__media--phone :global(.phone--b) {
+    left: 46%;
+    top: 24%;
+  }
+  .card__body {
+    display: grid;
+    gap: 12px;
+    padding: 22px;
+    align-content: start;
+    flex: 1;
+  }
+  .card__badge {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 1.4rem;
+  }
+  .card__text {
+    color: var(--muted);
+    font-size: 0.97rem;
+  }
+  .card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+</style>
