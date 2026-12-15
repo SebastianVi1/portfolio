@@ -40,15 +40,15 @@ const calm = byId('calm-mind');
     </div>
 
     <div class="stage" data-stage role="group" aria-label={t.showcase}>
-      <a class="frame frame--a pop" style="--k:0" href="#work" tabindex="-1">
+      <a class="frame frame--a pop" style="--k:0" href="#work" tabindex="-1" data-shape="credit">
         <span class="frame__bar" aria-hidden="true"><i></i><i></i><i></i><b>creditdaniela.com</b></span>
         <Image src={credit.image.src} alt={credit.image.alt[lang]} widths={[480, 720, 960]} sizes="(min-width: 900px) 420px, 80vw" loading="eager" />
       </a>
-      <a class="frame frame--b pop" style="--k:1" href="#work" tabindex="-1">
+      <a class="frame frame--b pop" style="--k:1" href="#work" tabindex="-1" data-shape="jcmf">
         <span class="frame__bar" aria-hidden="true"><i></i><i></i><i></i><b>JCMF Constructora</b></span>
         <Image src={jcmf.image.src} alt={jcmf.image.alt[lang]} widths={[480, 720]} sizes="(min-width: 900px) 340px, 60vw" loading="eager" />
       </a>
-      <a class="frame frame--c pop" style="--k:2" href="#work" tabindex="-1">
+      <a class="frame frame--c pop" style="--k:2" href="#work" tabindex="-1" data-shape="calm">
         <Image src={calm.image.src} alt={calm.image.alt[lang]} widths={[220, 320]} sizes="140px" loading="eager" />
       </a>
       <span class="stage__tag stage__tag--a pop" style="--k:3" aria-hidden="true">{lang === 'es' ? 'Sitio de cliente' : 'Client website'}</span>
@@ -98,6 +98,11 @@ const calm = byId('calm-mind');
   }
   .hero__canvas:global(.is-ready) {
     opacity: 0.55;
+  }
+  /* Mientras se pasa el puntero por un proyecto, la escena sube de intensidad. */
+  .hero__canvas:global(.is-active) {
+    opacity: 0.95;
+    transition-duration: 0.4s;
   }
   /* Velo para que el texto siempre se lea sobre la escena. */
   .hero::after {
@@ -176,7 +181,11 @@ const calm = byId('calm-mind');
       float 8s ease-in-out infinite,
       pop 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
     animation-delay: calc(var(--k, 0) * -2.3s), calc(var(--k, 0) * 120ms + 350ms);
-    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease, opacity 0.4s ease;
+  }
+  /* Con la escena 3D activa, los otros marcos se atenúan para dejar ver la forma. */
+  .stage:global(.has-active) .frame:not(:global(.is-on)) {
+    opacity: 0.3;
   }
   .frame:hover {
     border-color: rgb(25 227 212 / 0.6);
@@ -324,6 +333,7 @@ const calm = byId('calm-mind');
       BufferGeometry,
       Float32BufferAttribute,
       AdditiveBlending,
+      DynamicDrawUsage,
     } = await import('three');
 
     const COLOR = 0x19e3d4;
@@ -337,24 +347,94 @@ const calm = byId('calm-mind');
     const group = new Group();
     scene.add(group);
 
-    // Malla exterior
-    const outer = new IcosahedronGeometry(1.9, 2);
-    const wire = new LineSegments(
-      new WireframeGeometry(outer),
-      new LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.28 }),
-    );
+    // Malla exterior: una sola red de vértices únicos (con aristas indexadas) para poder
+    // mezclar entre formas sin romper la topología.
+    const src = new IcosahedronGeometry(1, 2);
+    const sp = src.getAttribute('position');
+    const keyToIndex = new Map<string, number>();
+    const dirs: number[] = [];
+    const vertexOf = new Uint32Array(sp.count);
+    for (let i = 0; i < sp.count; i++) {
+      const x = sp.getX(i);
+      const y = sp.getY(i);
+      const z = sp.getZ(i);
+      const key = `${Math.round(x * 1000)},${Math.round(y * 1000)},${Math.round(z * 1000)}`;
+      let idx = keyToIndex.get(key);
+      if (idx === undefined) {
+        idx = dirs.length / 3;
+        keyToIndex.set(key, idx);
+        dirs.push(x, y, z);
+      }
+      vertexOf[i] = idx;
+    }
+    const edgeSet = new Set<number>();
+    const edges: number[] = [];
+    const vCount = dirs.length / 3;
+    for (let t = 0; t < sp.count; t += 3) {
+      for (let k = 0; k < 3; k++) {
+        const a = vertexOf[t + k];
+        const b = vertexOf[t + ((k + 1) % 3)];
+        const id = a < b ? a * vCount + b : b * vCount + a;
+        if (edgeSet.has(id)) continue;
+        edgeSet.add(id);
+        edges.push(a, b);
+      }
+    }
+    src.dispose();
+
+    // Formas objetivo (una posición por vértice). 0 = esfera, 1 = moneda, 2 = torre, 3 = calma.
+    const R = 1.9;
+    const targets: Float32Array[] = [0, 1, 2, 3].map(() => new Float32Array(vCount * 3));
+    for (let v = 0; v < vCount; v++) {
+      const dx = dirs[v * 3];
+      const dy = dirs[v * 3 + 1];
+      const dz = dirs[v * 3 + 2];
+      const o = v * 3;
+      // Esfera
+      targets[0][o] = dx * R;
+      targets[0][o + 1] = dy * R;
+      targets[0][o + 2] = dz * R;
+      // Moneda (creditdaniela): disco con cara plana y borde marcado
+      targets[1][o] = dx * R * 1.04;
+      targets[1][o + 1] = dy * R * 1.04;
+      targets[1][o + 2] = Math.sign(dz) * Math.sqrt(Math.abs(dz)) * 0.42;
+      // Torre (JCMF): se proyecta la esfera a una caja alta y con leve estrechamiento hacia arriba
+      const m = Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz));
+      const taper = 1 - 0.22 * (dy / m * 0.5 + 0.5);
+      targets[2][o] = (dx / m) * 1.25 * taper;
+      targets[2][o + 1] = (dy / m) * 2.05;
+      targets[2][o + 2] = (dz / m) * 1.25 * taper;
+      // Calma (Calm Mind): esfera ligeramente ovalada; la onda se añade en cada fotograma
+      targets[3][o] = dx * R * 0.96;
+      targets[3][o + 1] = dy * R * 1.06;
+      targets[3][o + 2] = dz * R * 0.96;
+    }
+    const SHAPE_INDEX: Record<string, number> = { credit: 1, jcmf: 2, calm: 3 };
+    // Escala del núcleo, velocidad de giro y brillo de cada forma.
+    const SPIN = [0.14, 0.5, 0.2, 0.07];
+
+    const posAttr = new Float32BufferAttribute(new Float32Array(targets[0]), 3);
+    posAttr.setUsage(DynamicDrawUsage);
+    // El atributo copia el arreglo que recibe: se escribe sobre el suyo, no sobre el original.
+    const positions = posAttr.array as Float32Array;
+    const lineGeo = new BufferGeometry();
+    lineGeo.setAttribute('position', posAttr);
+    lineGeo.setIndex(edges);
+    const pointGeo = new BufferGeometry();
+    pointGeo.setAttribute('position', posAttr);
+
+    const wireMat = new LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.28 });
+    const wire = new LineSegments(lineGeo, wireMat);
     const nodes = new Points(
-      outer,
+      pointGeo,
       new PointsMaterial({ color: COLOR, size: 0.05, transparent: true, opacity: 0.95, blending: AdditiveBlending }),
     );
     group.add(wire, nodes);
 
     // Núcleo interior
     const inner = new IcosahedronGeometry(1.0, 1);
-    const core = new LineSegments(
-      new WireframeGeometry(inner),
-      new LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.55 }),
-    );
+    const coreMat = new LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.55 });
+    const core = new LineSegments(new WireframeGeometry(inner), coreMat);
     group.add(core);
 
     // Polvo en órbita
@@ -377,6 +457,7 @@ const calm = byId('calm-mind');
     group.add(dustPts);
 
     const host = canvas.parentElement as HTMLElement;
+    let baseScale = 1;
     const resize = () => {
       const w = host.clientWidth;
       const h = host.clientHeight;
@@ -386,7 +467,8 @@ const calm = byId('calm-mind');
       const wide = camera.aspect > 1.15;
       group.position.x = wide ? 2.7 : 0;
       group.position.y = wide ? 0 : 1.2;
-      group.scale.setScalar(wide ? 1 : 0.8);
+      baseScale = wide ? 1 : 0.8;
+      group.scale.setScalar(baseScale);
       camera.updateProjectionMatrix();
     };
     new ResizeObserver(resize).observe(host);
@@ -403,6 +485,32 @@ const calm = byId('calm-mind');
       },
       { passive: true },
     );
+
+    // Forma activa: pesos objetivo y actuales (se mezclan con suavidad).
+    const weight = [1, 0, 0, 0];
+    const goal = [1, 0, 0, 0];
+    const setShape = (i: number) => {
+      goal.fill(0);
+      goal[i] = 1;
+    };
+    const stage = document.querySelector<HTMLElement>('[data-stage]');
+    document.querySelectorAll<HTMLElement>('[data-shape]').forEach((el) => {
+      const i = SHAPE_INDEX[el.dataset.shape ?? ''];
+      if (i === undefined) return;
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        setShape(i);
+        el.classList.add('is-on');
+        stage?.classList.add('has-active');
+        canvas.classList.add('is-active');
+      });
+      el.addEventListener('pointerleave', () => {
+        setShape(0);
+        el.classList.remove('is-on');
+        stage?.classList.remove('has-active');
+        canvas.classList.remove('is-active');
+      });
+    });
 
     let visible = true;
     new IntersectionObserver(([entry]) => {
@@ -422,7 +530,56 @@ const calm = byId('calm-mind');
       last = now;
       px += (tx - px) * 0.04;
       py += (ty - py) * 0.04;
-      group.rotation.y += dt * 0.14;
+
+      // Mezcla de formas
+      const k = 1 - Math.exp(-dt * 4.5);
+      let moving = false;
+      for (let i = 0; i < 4; i++) {
+        const d = goal[i] - weight[i];
+        if (Math.abs(d) > 0.0005) {
+          weight[i] += d * k;
+          moving = true;
+        } else if (weight[i] !== goal[i]) {
+          weight[i] = goal[i];
+          moving = true;
+        }
+      }
+      const calm = weight[3];
+      if (moving || calm > 0.001) {
+        const t = now / 1000;
+        for (let v = 0; v < vCount; v++) {
+          const o = v * 3;
+          let x = 0;
+          let y = 0;
+          let z = 0;
+          for (let i = 0; i < 4; i++) {
+            const w = weight[i];
+            if (w === 0) continue;
+            x += targets[i][o] * w;
+            y += targets[i][o + 1] * w;
+            z += targets[i][o + 2] * w;
+          }
+          if (calm > 0.001) {
+            // Ondas suaves que suben por la forma, como agua en calma
+            const ripple = 1 + calm * 0.09 * Math.sin(dirs[o + 1] * 6.5 - t * 1.7);
+            x *= ripple;
+            y *= ripple;
+            z *= ripple;
+          }
+          positions[o] = x;
+          positions[o + 1] = y;
+          positions[o + 2] = z;
+        }
+        posAttr.needsUpdate = true;
+      }
+      const away = 1 - weight[0];
+      wireMat.opacity = 0.28 + 0.2 * away;
+      // El núcleo interior solo se ve en la esfera y en la forma de calma (en las otras sobresaldría).
+      coreMat.opacity = 0.55 * Math.min(1, weight[0] + weight[3]);
+      group.scale.setScalar(baseScale * (1 + calm * 0.05 * Math.sin(now / 1000 * 0.9)));
+      const spin = weight[0] * SPIN[0] + weight[1] * SPIN[1] + weight[2] * SPIN[2] + weight[3] * SPIN[3];
+
+      group.rotation.y += dt * spin;
       group.rotation.x = py * 0.8;
       group.rotation.z = px * 0.3;
       core.rotation.y -= dt * 0.3;
