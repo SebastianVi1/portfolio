@@ -1,0 +1,85 @@
+---
+import { copy, type Lang } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const items = copy[lang].hero.ticker;
+---
+
+<!-- Cinta cinética: decorativa (el mismo contenido ya está en el sitio), por eso aria-hidden. -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    {
+      [0, 1].map(() => (
+        <ul class="ticker__group">
+          {items.map((it) => (
+            <li>
+              <span>{it}</span>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" /></svg>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .ticker {
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    background: linear-gradient(180deg, rgb(25 227 212 / 0.05), transparent);
+    padding-block: clamp(16px, 2.4vw, 26px);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .ticker__track {
+    display: flex;
+    width: max-content;
+    animation: slide 38s linear infinite;
+  }
+  .ticker:hover .ticker__track {
+    animation-play-state: paused;
+  }
+  .ticker__group {
+    display: flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ticker__group li {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 3vw, 40px);
+    padding-right: clamp(20px, 3vw, 40px);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(238 246 245 / 0.42);
+  }
+  /* Cada tercera palabra se llena de color para dar ritmo. */
+  .ticker__group li:nth-child(3n + 1) span {
+    color: var(--text);
+    -webkit-text-stroke: 0;
+  }
+  .ticker__group svg {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker__track {
+      animation: none;
+    }
+  }
+</style>

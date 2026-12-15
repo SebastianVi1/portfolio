@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
 import Work from '../components/Work.astro';
 import Services from '../components/Services.astro';
 import About from '../components/About.astro';
@@ -16,6 +17,7 @@ const t = copy[lang].meta;
 
 <Base lang={lang} route="home" title={t.title} description={t.description}>
   <Hero lang={lang} />
+  <Ticker lang={lang} />
   <Work lang={lang} />
   <Services lang={lang} />
   <About lang={lang} />
