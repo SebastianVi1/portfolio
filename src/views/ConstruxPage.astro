@@ -114,7 +114,7 @@ const text = {
           <a class="btn btn--primary" href={construx.links.live} target="_blank" rel="noopener">{text.visit} ↗</a>
         </p>
         <div class="shot">
-          <Image src={construx.image.src} alt={construx.image.alt[lang]} widths={[720, 1080, 1440]} sizes="(min-width: 1120px) 1072px, 92vw" loading="eager" />
+          <Image src={construx.image.srcByLang?.[lang] ?? construx.image.src} alt={construx.image.alt[lang]} widths={[720, 1080, 1440]} sizes="(min-width: 1120px) 1072px, 92vw" loading="eager" />
         </div>
       </div>
     </section>

@@ -61,5 +61,4 @@ Una página de detalle para Construx; el resto de proyectos como tarjetas.
 
 - Servicio de formularios y herramienta de agenda (hoy el contacto es WhatsApp, email y redes).
 - CV descargable para reclutadores: Sebastian lo está rehaciendo; hasta entonces no hay botón de descarga.
-- Captura de Construx en inglés para la versión `/en`.
 - Presupuesto de rendimiento del 3D (peso, LCP) y fallback.
