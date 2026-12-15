@@ -1,12 +1,20 @@
 ---
+import { Image } from 'astro:assets';
 import { copy, type Lang } from '../i18n/content';
 import { waLink } from '../config/site';
+import { others } from '../data/projects';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = copy[lang].hero;
+
+// El hero enseña trabajo real: dos sitios y una app (assets ya existentes).
+const byId = (id: string) => others.find((p) => p.id === id)!;
+const credit = byId('creditdaniela');
+const jcmf = byId('jcmf');
+const calm = byId('calm-mind');
 ---
 
 <section class="hero" id="top">
@@ -15,19 +23,37 @@ const t = copy[lang].hero;
   <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
 
   <div class="container hero__inner">
-    <p class="eyebrow">{t.eyebrow}</p>
-    <h1>{t.title}</h1>
-    <p class="hero__sub">{t.subtitle}</p>
-    <div class="hero__cta">
-      <a class="btn btn--primary" href={waLink(lang)} target="_blank" rel="noopener">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.34-2 1.4-.52.06-1.18.09-1.9-.12a17 17 0 0 1-1.72-.64c-3.03-1.3-5-4.35-5.15-4.55-.15-.2-1.23-1.64-1.23-3.12 0-1.49.78-2.2 1.05-2.5.28-.3.6-.38.8-.38l.58.01c.19 0 .43-.07.67.5.25.6.85 2.07.92 2.22.08.15.12.33.02.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.64-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.72-.17 1.42Z" />
-        </svg>
-        {t.cta}
-      </a>
-      <a class="btn btn--ghost" href="#work">{t.secondary}</a>
+    <div class="hero__text">
+      <p class="eyebrow rise" style="--i:0">{t.eyebrow}</p>
+      <h1 class="rise" style="--i:1">{t.title}</h1>
+      <p class="hero__sub rise" style="--i:2">{t.subtitle}</p>
+      <div class="hero__cta rise" style="--i:3">
+        <a class="btn btn--primary" href={waLink(lang)} target="_blank" rel="noopener" data-magnetic>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.34-2 1.4-.52.06-1.18.09-1.9-.12a17 17 0 0 1-1.72-.64c-3.03-1.3-5-4.35-5.15-4.55-.15-.2-1.23-1.64-1.23-3.12 0-1.49.78-2.2 1.05-2.5.28-.3.6-.38.8-.38l.58.01c.19 0 .43-.07.67.5.25.6.85 2.07.92 2.22.08.15.12.33.02.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.64-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.72-.17 1.42Z" />
+          </svg>
+          {t.cta}
+        </a>
+        <a class="btn btn--ghost" href="#work">{t.secondary}</a>
+      </div>
+      <p class="hero__note rise" style="--i:4">{t.note}</p>
     </div>
-    <p class="hero__note">{t.note}</p>
+
+    <div class="stage" data-stage role="group" aria-label={t.showcase}>
+      <a class="frame frame--a pop" style="--k:0" href="#work" tabindex="-1">
+        <span class="frame__bar" aria-hidden="true"><i></i><i></i><i></i><b>creditdaniela.com</b></span>
+        <Image src={credit.image.src} alt={credit.image.alt[lang]} widths={[480, 720, 960]} sizes="(min-width: 900px) 420px, 80vw" loading="eager" />
+      </a>
+      <a class="frame frame--b pop" style="--k:1" href="#work" tabindex="-1">
+        <span class="frame__bar" aria-hidden="true"><i></i><i></i><i></i><b>JCMF Constructora</b></span>
+        <Image src={jcmf.image.src} alt={jcmf.image.alt[lang]} widths={[480, 720]} sizes="(min-width: 900px) 340px, 60vw" loading="eager" />
+      </a>
+      <a class="frame frame--c pop" style="--k:2" href="#work" tabindex="-1">
+        <Image src={calm.image.src} alt={calm.image.alt[lang]} widths={[220, 320]} sizes="140px" loading="eager" />
+      </a>
+      <span class="stage__tag stage__tag--a pop" style="--k:3" aria-hidden="true">{lang === 'es' ? 'Sitio de cliente' : 'Client website'}</span>
+      <span class="stage__tag stage__tag--c pop" style="--k:4" aria-hidden="true">Calm Mind · App</span>
+    </div>
   </div>
 </section>
 
@@ -39,15 +65,27 @@ const t = copy[lang].hero;
     min-height: calc(100svh - var(--nav-h));
     display: grid;
     align-items: center;
-    padding-block: 72px;
+    padding-block: clamp(48px, 7vw, 88px);
   }
   .hero__glow {
     position: absolute;
     inset: 0;
     z-index: -3;
     background:
-      radial-gradient(520px 520px at 76% 46%, rgb(25 227 212 / 0.22), transparent 70%),
-      radial-gradient(900px 600px at 10% 110%, rgb(25 227 212 / 0.06), transparent 70%);
+      radial-gradient(620px 620px at 78% 48%, rgb(25 227 212 / 0.2), transparent 70%),
+      radial-gradient(900px 600px at 6% 112%, rgb(25 227 212 / 0.07), transparent 70%);
+  }
+  /* Rejilla fina que se desvanece hacia los bordes: da textura de "plano" al fondo. */
+  .hero__glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(238 246 245 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(238 246 245 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 62% 45%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 62% 45%, #000 20%, transparent 75%);
   }
   .hero__canvas {
     position: absolute;
@@ -59,7 +97,7 @@ const t = copy[lang].hero;
     transition: opacity 1.2s ease;
   }
   .hero__canvas:global(.is-ready) {
-    opacity: 1;
+    opacity: 0.55;
   }
   /* Velo para que el texto siempre se lea sobre la escena. */
   .hero::after {
@@ -67,22 +105,30 @@ const t = copy[lang].hero;
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, rgb(9 13 14 / 0.88) 0%, rgb(9 13 14 / 0.55) 42%, transparent 72%);
+    background: linear-gradient(90deg, rgb(9 13 14 / 0.9) 0%, rgb(9 13 14 / 0.5) 40%, transparent 70%);
     pointer-events: none;
   }
   .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+  }
+  .hero__text {
     display: grid;
     gap: 22px;
     justify-items: start;
   }
   h1 {
-    font-size: clamp(2.3rem, 5.4vw, 4.1rem);
-    max-width: 17ch;
+    font-size: clamp(2.35rem, 4.5vw, 4.05rem);
+    line-height: 1.02;
+    letter-spacing: -0.038em;
+    max-width: 18ch;
   }
   .hero__sub {
-    max-width: 52ch;
+    max-width: 50ch;
     color: var(--muted);
-    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+    font-size: clamp(1.02rem, 1.5vw, 1.18rem);
   }
   .hero__cta {
     display: flex;
@@ -93,13 +139,159 @@ const t = copy[lang].hero;
   .hero__note {
     color: var(--muted);
     font-size: 0.9rem;
+    max-width: 46ch;
   }
-  @media (max-width: 760px) {
+
+  /* Entrada escalonada al cargar (no depende de JS). */
+  .rise {
+    animation: rise 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+
+  /* Escenario: ventanas de navegador y móvil con trabajo real, en capas con profundidad. */
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    justify-self: end;
+    aspect-ratio: 1 / 1.02;
+  }
+  .frame {
+    position: absolute;
+    display: block;
+    overflow: hidden;
+    text-decoration: none;
+    background: #0c1213;
+    border: 1px solid rgb(238 246 245 / 0.16);
+    border-radius: 12px;
+    box-shadow: 0 50px 90px -34px #000, 0 0 0 1px rgb(0 0 0 / 0.4);
+    transform: translate3d(calc(var(--px, 0) * var(--dx, 0px)), calc(var(--py, 0) * var(--dy, 0px)), 0) rotate(var(--r, 0deg));
+    animation:
+      float 8s ease-in-out infinite,
+      pop 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--k, 0) * -2.3s), calc(var(--k, 0) * 120ms + 350ms);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .frame:hover {
+    border-color: rgb(25 227 212 / 0.6);
+    box-shadow: 0 50px 90px -30px rgb(25 227 212 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.4);
+  }
+  .frame :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .frame__bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding-inline: 10px;
+    background: #101a1c;
+    border-bottom: 1px solid rgb(238 246 245 / 0.08);
+  }
+  .frame__bar i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgb(238 246 245 / 0.22);
+  }
+  .frame__bar b {
+    margin-left: 10px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgb(238 246 245 / 0.07);
+    color: var(--muted);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .frame--a {
+    left: 0;
+    top: 3%;
+    width: 78%;
+    --r: -3deg;
+    --dx: -34px;
+    --dy: -22px;
+    z-index: 1;
+  }
+  .frame--b {
+    right: 0;
+    top: 36%;
+    width: 62%;
+    --r: 2.5deg;
+    --dx: 36px;
+    --dy: 26px;
+    z-index: 2;
+  }
+  .frame--c {
+    left: 9%;
+    bottom: 0;
+    width: 25%;
+    border: 3px solid #0c1213;
+    border-radius: 20px;
+    --r: -4deg;
+    --dx: -18px;
+    --dy: 34px;
+    z-index: 3;
+  }
+  .stage__tag {
+    position: absolute;
+    z-index: 4;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: 0 10px 30px -10px rgb(25 227 212 / 0.7);
+    transform: translate3d(calc(var(--px, 0) * -20px), calc(var(--py, 0) * -14px), 0);
+    animation: pop 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--k, 0) * 120ms + 350ms);
+  }
+  .stage__tag--a {
+    left: -3%;
+    top: -7%;
+  }
+  .stage__tag--c {
+    left: 36%;
+    bottom: 4%;
+  }
+  @keyframes float {
+    50% {
+      translate: 0 -8px;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .hero {
+      min-height: 0;
+    }
+    .hero__inner {
+      grid-template-columns: 1fr;
+    }
     .hero::after {
       background: linear-gradient(180deg, rgb(9 13 14 / 0.55), rgb(9 13 14 / 0.8));
     }
     h1 {
       max-width: none;
+    }
+    .stage {
+      justify-self: center;
+      margin-top: 24px;
+      max-width: 460px;
     }
   }
 </style>

@@ -10,6 +10,8 @@ type Copy = {
     cta: string;
     secondary: string;
     note: string;
+    ticker: string[];
+    showcase: string;
   };
   work: { eyebrow: string; title: string; intro: string; more: string; githubAll: string };
   services: {
@@ -53,6 +55,8 @@ export const copy: Record<Lang, Copy> = {
       cta: 'Cotiza por WhatsApp',
       secondary: 'Ver trabajos',
       note: 'Sin precios fijos: cada proyecto se cotiza según lo que tu negocio necesita.',
+      ticker: ['Diseño a tu medida', 'Desarrollo web', 'Rápido en celular', 'Español e inglés', 'Cotización sin paquetes cerrados'],
+      showcase: 'Sitios y apps que he construido',
     },
     work: {
       eyebrow: 'Trabajos',
@@ -132,6 +136,8 @@ export const copy: Record<Lang, Copy> = {
       cta: 'Get a quote on WhatsApp',
       secondary: 'See my work',
       note: 'No fixed prices: every project is quoted based on what your business needs.',
+      ticker: ['Custom design', 'Web development', 'Fast on mobile', 'Spanish and English', 'Quotes without fixed packages'],
+      showcase: 'Sites and apps I have built',
     },
     work: {
       eyebrow: 'Work',
