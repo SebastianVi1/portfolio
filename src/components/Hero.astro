@@ -1,0 +1,255 @@
+---
+import { copy, type Lang } from '../i18n/content';
+import { waLink } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = copy[lang].hero;
+---
+
+<section class="hero" id="top">
+  <!-- Fallback estático: siempre visible; la escena 3D se monta encima si el dispositivo puede. -->
+  <div class="hero__glow" aria-hidden="true"></div>
+  <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
+
+  <div class="container hero__inner">
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h1>{t.title}</h1>
+    <p class="hero__sub">{t.subtitle}</p>
+    <div class="hero__cta">
+      <a class="btn btn--primary" href={waLink(lang)} target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.34-2 1.4-.52.06-1.18.09-1.9-.12a17 17 0 0 1-1.72-.64c-3.03-1.3-5-4.35-5.15-4.55-.15-.2-1.23-1.64-1.23-3.12 0-1.49.78-2.2 1.05-2.5.28-.3.6-.38.8-.38l.58.01c.19 0 .43-.07.67.5.25.6.85 2.07.92 2.22.08.15.12.33.02.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.64-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.72-.17 1.42Z" />
+        </svg>
+        {t.cta}
+      </a>
+      <a class="btn btn--ghost" href="#work">{t.secondary}</a>
+    </div>
+    <p class="hero__note">{t.note}</p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: calc(100svh - var(--nav-h));
+    display: grid;
+    align-items: center;
+    padding-block: 72px;
+  }
+  .hero__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background:
+      radial-gradient(520px 520px at 76% 46%, rgb(25 227 212 / 0.22), transparent 70%),
+      radial-gradient(900px 600px at 10% 110%, rgb(25 227 212 / 0.06), transparent 70%);
+  }
+  .hero__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .hero__canvas:global(.is-ready) {
+    opacity: 1;
+  }
+  /* Velo para que el texto siempre se lea sobre la escena. */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(9 13 14 / 0.88) 0%, rgb(9 13 14 / 0.55) 42%, transparent 72%);
+    pointer-events: none;
+  }
+  .hero__inner {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  h1 {
+    font-size: clamp(2.3rem, 5.4vw, 4.1rem);
+    max-width: 17ch;
+  }
+  .hero__sub {
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .hero__note {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 760px) {
+    .hero::after {
+      background: linear-gradient(180deg, rgb(9 13 14 / 0.55), rgb(9 13 14 / 0.8));
+    }
+    h1 {
+      max-width: none;
+    }
+  }
+</style>
+
+<script>
+  // Escena 3D ligera (ADR-0004): carga diferida, pausa fuera de pantalla y fallback estático.
+  const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
+
+  function canRun(): boolean {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData) return false;
+    if ((nav.hardwareConcurrency ?? 8) < 4) return false;
+    if ((nav.deviceMemory ?? 8) < 4) return false;
+    return true;
+  }
+
+  async function init(canvas: HTMLCanvasElement) {
+    const {
+      WebGLRenderer,
+      Scene,
+      PerspectiveCamera,
+      Group,
+      IcosahedronGeometry,
+      WireframeGeometry,
+      LineSegments,
+      LineBasicMaterial,
+      Points,
+      PointsMaterial,
+      BufferGeometry,
+      Float32BufferAttribute,
+      AdditiveBlending,
+    } = await import('three');
+
+    const COLOR = 0x19e3d4;
+    const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.z = 8;
+
+    const group = new Group();
+    scene.add(group);
+
+    // Malla exterior
+    const outer = new IcosahedronGeometry(1.9, 2);
+    const wire = new LineSegments(
+      new WireframeGeometry(outer),
+      new LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.28 }),
+    );
+    const nodes = new Points(
+      outer,
+      new PointsMaterial({ color: COLOR, size: 0.05, transparent: true, opacity: 0.95, blending: AdditiveBlending }),
+    );
+    group.add(wire, nodes);
+
+    // Núcleo interior
+    const inner = new IcosahedronGeometry(1.0, 1);
+    const core = new LineSegments(
+      new WireframeGeometry(inner),
+      new LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.55 }),
+    );
+    group.add(core);
+
+    // Polvo en órbita
+    const count = window.innerWidth < 760 ? 260 : 520;
+    const dust = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 3 + Math.random() * 3.5;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      dust[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      dust[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      dust[i * 3 + 2] = r * Math.cos(phi);
+    }
+    const dustGeo = new BufferGeometry();
+    dustGeo.setAttribute('position', new Float32BufferAttribute(dust, 3));
+    const dustPts = new Points(
+      dustGeo,
+      new PointsMaterial({ color: COLOR, size: 0.025, transparent: true, opacity: 0.55, blending: AdditiveBlending }),
+    );
+    group.add(dustPts);
+
+    const host = canvas.parentElement as HTMLElement;
+    const resize = () => {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // En pantallas anchas la escena va a la derecha; en angostas, centrada y más pequeña.
+      const wide = camera.aspect > 1.15;
+      group.position.x = wide ? 2.7 : 0;
+      group.position.y = wide ? 0 : 1.2;
+      group.scale.setScalar(wide ? 1 : 0.8);
+      camera.updateProjectionMatrix();
+    };
+    new ResizeObserver(resize).observe(host);
+    resize();
+
+    // Parallax suave con el puntero
+    let tx = 0;
+    let ty = 0;
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        tx = (e.clientX / window.innerWidth - 0.5) * 0.6;
+        ty = (e.clientY / window.innerHeight - 0.5) * 0.4;
+      },
+      { passive: true },
+    );
+
+    let visible = true;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    }).observe(host);
+
+    let last = performance.now();
+    let px = 0;
+    let py = 0;
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      if (!visible || document.hidden) {
+        last = now;
+        return;
+      }
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      px += (tx - px) * 0.04;
+      py += (ty - py) * 0.04;
+      group.rotation.y += dt * 0.14;
+      group.rotation.x = py * 0.8;
+      group.rotation.z = px * 0.3;
+      core.rotation.y -= dt * 0.3;
+      core.rotation.x += dt * 0.15;
+      dustPts.rotation.y -= dt * 0.03;
+      renderer.render(scene, camera);
+    };
+    renderer.render(scene, camera);
+    canvas.classList.add('is-ready');
+    requestAnimationFrame(frame);
+  }
+
+  if (canvas && canRun()) {
+    const run = () => {
+      init(canvas).catch(() => {
+        // Sin WebGL o con error: se queda el resplandor estático del hero.
+      });
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 400);
+  }
+</script>
