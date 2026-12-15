@@ -35,6 +35,7 @@ const canonical = abs(routes[route][lang]);
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
   </head>
   <body>
@@ -44,5 +45,8 @@ const canonical = abs(routes[route][lang]);
       <slot />
     </main>
     <Footer lang={lang} />
+    <script>
+      import '../scripts/fx.ts';
+    </script>
   </body>
 </html>
