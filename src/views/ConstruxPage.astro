@@ -1,0 +1,359 @@
+---
+// Caso de estudio de Construx. El naranja es la marca de Construx (ADR-0007): aquí reemplaza al acento.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { construx } from '../data/projects';
+import { copy, routes, type Lang } from '../i18n/content';
+import { waLink } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const meta = copy[lang].meta;
+const ui = copy[lang].ui;
+
+const REPO = 'https://github.com/SebastianVi1';
+
+const text = {
+  es: {
+    badge: 'Caso de estudio · SaaS',
+    lead: 'Software de administración de obras para constructoras, contratistas y empresas de ingeniería civil. Aquí cuento qué problema resuelve y cómo está construido.',
+    roleLabel: 'Mi rol',
+    role: 'Co-CEO y desarrollador de toda la plataforma: API, base de datos, dashboard, landing, app iOS y despliegue.',
+    visit: 'Visitar construxmx.com',
+    problemEyebrow: 'El problema',
+    problemTitle: 'La construcción funciona con mucha coordinación',
+    problems: [
+      'La información de los proyectos está dispersa en archivos y chats.',
+      'Es difícil saber quién está asignado a cada lugar.',
+      'Las tareas pendientes y sus responsables no están claros.',
+      'Es difícil encontrar los planos cuando el equipo los necesita.',
+      'Los costos y presupuestos se registran por separado del trabajo.',
+    ],
+    solutionEyebrow: 'Qué hace',
+    solutionTitle: 'Todo en un solo espacio de trabajo',
+    modules: [
+      { t: 'Gestión de proyectos', d: 'Información centralizada, avance visible de cada proyecto y varias obras organizadas en un lugar.' },
+      { t: 'Gestión de tareas', d: 'Equipos y responsables asignados, fechas de inicio y fin, y estados pendiente, en curso y completada.' },
+      { t: 'Planos de construcción', d: 'Carga de planos por obra y acceso a los archivos originales cuando se necesitan.' },
+      { t: 'Programación', d: 'Cronogramas de fases y tareas con diagramas de Gantt y seguimiento del avance.' },
+      { t: 'Precios y gastos', d: 'Registro de gastos por obra y presupuesto frente a lo gastado.' },
+      { t: 'Español e inglés', d: 'La plataforma y su sitio están disponibles en los dos idiomas.' },
+    ],
+    buildEyebrow: 'Cómo está construido',
+    buildTitle: 'Una plataforma completa, no solo una página',
+    parts: [
+      { t: 'API', d: 'Spring Boot (Java).', note: 'Código privado' },
+      { t: 'Base de datos', d: 'PostgreSQL 17.', note: 'Código privado' },
+      { t: 'Dashboard web', d: 'React, TypeScript y Vite.', repo: 'construx-dashboard' },
+      { t: 'Landing', d: 'Astro, Tailwind y GSAP.', repo: 'construx-landing-page' },
+      { t: 'App iOS', d: 'Aplicación para dispositivos iOS.', repo: 'construx-ios' },
+      { t: 'Despliegue', d: 'Docker Compose con configuración de desarrollo y de producción.', note: 'Código privado' },
+    ],
+    repoNote: 'El backend y la infraestructura son privados. El dashboard, la landing y la app iOS están en GitHub.',
+    code: 'Ver código',
+    ctaTitle: '¿Quieres algo así para tu negocio?',
+    ctaText: 'Cuéntame qué necesitas y te cotizo a la medida.',
+    ctaBtn: 'Cotiza por WhatsApp',
+  },
+  en: {
+    badge: 'Case study · SaaS',
+    lead: 'Construction management software for builders, contractors and civil engineering firms. Here is the problem it solves and how it is built.',
+    roleLabel: 'My role',
+    role: 'Co-CEO and developer of the whole platform: API, database, dashboard, landing page, iOS app and deployment.',
+    visit: 'Visit construxmx.com',
+    problemEyebrow: 'The problem',
+    problemTitle: 'Construction runs on a lot of coordination',
+    problems: [
+      'Project information is scattered across files and chats.',
+      'It is hard to know who is assigned to each site.',
+      'Pending tasks and who owns them are unclear.',
+      'Plans are hard to find when the team needs them.',
+      'Costs and budgets are recorded separately from the work.',
+    ],
+    solutionEyebrow: 'What it does',
+    solutionTitle: 'Everything in a single workspace',
+    modules: [
+      { t: 'Project management', d: 'Centralized information, visible progress for each project and several sites organized in one place.' },
+      { t: 'Task management', d: 'Assigned teams and owners, start and end dates, and pending, in-progress and done statuses.' },
+      { t: 'Construction plans', d: 'Upload plans per project and access the original files when needed.' },
+      { t: 'Scheduling', d: 'Phase and task schedules with Gantt charts and progress tracking.' },
+      { t: 'Prices and expenses', d: 'Expense tracking per project and budget versus actual spend.' },
+      { t: 'Spanish and English', d: 'The platform and its website are available in both languages.' },
+    ],
+    buildEyebrow: 'How it is built',
+    buildTitle: 'A complete platform, not just a page',
+    parts: [
+      { t: 'API', d: 'Spring Boot (Java).', note: 'Private code' },
+      { t: 'Database', d: 'PostgreSQL 17.', note: 'Private code' },
+      { t: 'Web dashboard', d: 'React, TypeScript and Vite.', repo: 'construx-dashboard' },
+      { t: 'Landing page', d: 'Astro, Tailwind and GSAP.', repo: 'construx-landing-page' },
+      { t: 'iOS app', d: 'App for iOS devices.', repo: 'construx-ios' },
+      { t: 'Deployment', d: 'Docker Compose with development and production setups.', note: 'Private code' },
+    ],
+    repoNote: 'The backend and infrastructure are private. The dashboard, landing page and iOS app are on GitHub.',
+    code: 'View code',
+    ctaTitle: 'Want something like this for your business?',
+    ctaText: 'Tell me what you need and I will send you a tailored quote.',
+    ctaBtn: 'Get a quote on WhatsApp',
+  },
+}[lang];
+---
+
+<Base lang={lang} route="construx" title={meta.constructTitle} description={meta.constructDescription}>
+  <div class="cx-scope">
+    <section class="head">
+      <div class="container">
+        <a class="back" href={routes.home[lang]}>← {ui.back}</a>
+        <p class="eyebrow">{text.badge}</p>
+        <h1>Construx</h1>
+        <p class="lead">{text.lead}</p>
+        <p class="role"><strong>{text.roleLabel}</strong>{text.role}</p>
+        <p class="head__cta">
+          <a class="btn btn--primary" href={construx.links.live} target="_blank" rel="noopener">{text.visit} ↗</a>
+        </p>
+        <div class="shot">
+          <Image src={construx.image.src} alt={construx.image.alt[lang]} widths={[720, 1080, 1440]} sizes="(min-width: 1120px) 1072px, 92vw" loading="eager" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container two">
+        <header class="section__head">
+          <p class="eyebrow">{text.problemEyebrow}</p>
+          <h2>{text.problemTitle}</h2>
+        </header>
+        <ul class="problems">
+          {text.problems.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow">{text.solutionEyebrow}</p>
+          <h2>{text.solutionTitle}</h2>
+        </header>
+        <div class="modules">
+          {
+            text.modules.map((m) => (
+              <article class="module">
+                <h3>{m.t}</h3>
+                <p>{m.d}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow">{text.buildEyebrow}</p>
+          <h2>{text.buildTitle}</h2>
+        </header>
+        <div class="parts">
+          {
+            text.parts.map((p) => (
+              <article class="part">
+                <h3>{p.t}</h3>
+                <p>{p.d}</p>
+                {'repo' in p && p.repo ? (
+                  <a href={`${REPO}/${p.repo}`} target="_blank" rel="noopener">
+                    {text.code} ↗
+                  </a>
+                ) : (
+                  <span class="part__note">{p.note}</span>
+                )}
+              </article>
+            ))
+          }
+        </div>
+        <p class="repo-note">{text.repoNote}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta">
+          <h2>{text.ctaTitle}</h2>
+          <p>{text.ctaText}</p>
+          <p>
+            <a class="btn btn--primary" href={waLink(lang)} target="_blank" rel="noopener">{text.ctaBtn}</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* Dentro de la página de Construx el acento es el naranja de la marca. */
+  .cx-scope {
+    --accent: var(--cx);
+    --accent-ink: var(--cx-ink);
+  }
+  .cx-scope :global(.btn--primary) {
+    box-shadow: 0 8px 32px -8px rgb(255 106 31 / 0.55);
+  }
+  .head {
+    padding: clamp(40px, 6vw, 72px) 0 clamp(40px, 6vw, 72px);
+    background: radial-gradient(700px 320px at 85% 0%, rgb(255 106 31 / 0.14), transparent 70%);
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 36px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  h1 {
+    font-size: clamp(3rem, 9vw, 6rem);
+    margin: 14px 0 20px;
+  }
+  .lead {
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  }
+  .role {
+    display: grid;
+    gap: 4px;
+    max-width: 62ch;
+    margin-top: 24px;
+    padding: 14px 18px;
+    border-left: 3px solid var(--cx);
+    background: rgb(255 106 31 / 0.07);
+    border-radius: 0 12px 12px 0;
+    color: var(--text);
+  }
+  .role strong {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cx);
+  }
+  .head__cta {
+    margin-top: 28px;
+  }
+  .shot {
+    margin-top: clamp(32px, 5vw, 56px);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgb(255 106 31 / 0.35);
+    box-shadow: 0 30px 80px -30px rgb(255 106 31 / 0.35);
+  }
+  .shot :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: clamp(24px, 5vw, 64px);
+    align-items: start;
+  }
+  .two .section__head {
+    margin-bottom: 0;
+  }
+  .problems {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .problems li {
+    padding: 18px 0 18px 36px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    color: var(--muted);
+  }
+  .problems li::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 27px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--cx);
+  }
+  .modules,
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+  }
+  .module,
+  .part {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 26px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .module:hover,
+  .part:hover {
+    border-color: rgb(255 106 31 / 0.45);
+  }
+  .module h3,
+  .part h3 {
+    font-size: 1.25rem;
+  }
+  .module p,
+  .part p {
+    color: var(--muted);
+  }
+  .part a {
+    color: var(--cx);
+    text-underline-offset: 4px;
+    justify-self: start;
+  }
+  .part__note {
+    color: var(--muted);
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 12px;
+    justify-self: start;
+  }
+  .repo-note {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .cta {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 16px;
+    padding: clamp(40px, 7vw, 72px) 24px;
+    border: 1px solid rgb(255 106 31 / 0.4);
+    border-radius: 28px;
+    background: radial-gradient(500px 240px at 50% 0%, rgb(255 106 31 / 0.16), transparent 70%), var(--surface);
+  }
+  .cta h2 {
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    max-width: 20ch;
+  }
+  .cta p {
+    color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
