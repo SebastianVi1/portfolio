@@ -1,0 +1,48 @@
+---
+import { copy, type Lang } from '../i18n/content';
+import { GITHUB, LINKEDIN } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = copy[lang].footer;
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p>© {year} Sebastian Villarreal. {t.rights}</p>
+    <p class="footer__links">
+      <a href={GITHUB} target="_blank" rel="noopener">GitHub</a>
+      <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
+    </p>
+    <p class="footer__built">{t.builtWith}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 32px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer__links {
+    display: flex;
+    gap: 20px;
+  }
+  .footer__links a {
+    text-decoration: none;
+  }
+  .footer__links a:hover {
+    color: var(--accent);
+  }
+</style>
