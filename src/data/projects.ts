@@ -1,7 +1,8 @@
 import type { ImageMetadata } from 'astro';
 import type { Lang } from '../i18n/content';
 
-import construxHero from '../assets/projects/construx-hero.png';
+import construxHeroEs from '../assets/projects/construx-hero-es.png';
+import construxHeroEn from '../assets/projects/construx-hero-en.png';
 import credit from '../assets/projects/creditdaniela.png';
 import jcmf from '../assets/projects/jcmf.png';
 import calmHome from '../assets/projects/calmmind-home.jpg';
@@ -19,7 +20,15 @@ export type Project = {
   description: L10n;
   tags: string[];
   /** Imagen principal. `kind` decide cómo se encuadra. */
-  image: { src: ImageMetadata; alt: L10n; kind: 'screen' | 'phone' | 'icon'; fit?: 'cover' | 'contain'; bg?: string };
+  image: {
+    src: ImageMetadata;
+    /** Captura distinta por idioma; si falta, se usa `src`. */
+    srcByLang?: Record<Lang, ImageMetadata>;
+    alt: L10n;
+    kind: 'screen' | 'phone' | 'icon';
+    fit?: 'cover' | 'contain';
+    bg?: string;
+  };
   /** Segunda imagen opcional (solo apps móviles). */
   image2?: ImageMetadata;
   links: { live?: string; repo?: string };
@@ -35,10 +44,11 @@ export const construx: Project = {
   },
   tags: ['Spring Boot', 'PostgreSQL', 'React', 'Astro', 'iOS', 'Docker'],
   image: {
-    src: construxHero,
+    src: construxHeroEs,
+    srcByLang: { es: construxHeroEs, en: construxHeroEn },
     alt: {
-      es: 'Página principal de Construx: «Toma el control de cada proyecto de construcción»',
-      en: 'Construx home page: "Take control of every construction project"',
+      es: 'Página principal de Construx: «Toma el control de cada proyecto de construcción», con un panel de ejemplo de obras y su avance',
+      en: 'Construx home page: "Take Control of Every Construction Project", with a sample dashboard of sites and their progress',
     },
     kind: 'screen',
   },
