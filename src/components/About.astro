@@ -29,7 +29,7 @@ const t = copy[lang].about;
       <h3>{t.stackTitle}</h3>
       <ul class="tech-grid" data-stack>
         {stack.map((name, i) => (
-          <li class="tech" style={`--i:${i};--j:${(i * 3) % 5}`}>
+          <li class="tech" style={`--i:${i};--j:${(i * 3) % 5};--c:${stackIcons[name].color}`}>
             <div class="badge" data-badge aria-hidden="true">
               <div class="badge__float">
                 <div class="badge__turn">
@@ -37,7 +37,7 @@ const t = copy[lang].about;
                     {sides.map((k) => <i class="side" style={`--k:${k}`}></i>)}
                     {['front', 'back'].map((face) => (
                       <span class={`face face--${face}`}>
-                        <svg viewBox="0 0 24 24" focusable="false"><path d={stackIcons[name]} /></svg>
+                        <svg viewBox="0 0 24 24" focusable="false"><path d={stackIcons[name].path} /></svg>
                       </span>
                     ))}
                   </div>
@@ -184,7 +184,7 @@ const t = copy[lang].about;
     height: var(--t);
     /* Cada lateral mira a un ángulo distinto (0°, 60°…); la luz los oscurece o aclara. */
     transform: rotateZ(calc(var(--k) * 60deg - 90deg)) translateY(calc(var(--w) / 2)) rotateX(90deg);
-    background: color-mix(in srgb, #19e3d4 calc((0.85 - var(--k) * 0.12) * 100%), #052420);
+    background: color-mix(in srgb, var(--c, #19e3d4) calc((0.85 - var(--k) * 0.12) * 100%), #040a0b);
   }
   .face {
     position: absolute;
@@ -192,7 +192,12 @@ const t = copy[lang].about;
     display: grid;
     place-items: center;
     clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-    background: linear-gradient(150deg, #7ffaf0, #19e3d4 38%, #0b6f67);
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--c, #19e3d4) 60%, white),
+      var(--c, #19e3d4) 40%,
+      color-mix(in srgb, var(--c, #19e3d4) 48%, #040a0b)
+    );
     backface-visibility: hidden;
   }
   .face--front {
@@ -201,19 +206,19 @@ const t = copy[lang].about;
   .face--back {
     transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
   }
-  /* Cara interior oscura: deja el borde turquesa como marco del medallón. */
+  /* Cara interior oscura: deja el borde de color como marco del medallón. */
   .face::before {
     content: '';
     position: absolute;
     inset: 4.5px 4px;
     clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-    background: radial-gradient(circle at 32% 22%, #1b2f33, #0a1315 72%);
+    background: radial-gradient(circle at 32% 22%, color-mix(in srgb, var(--c, #19e3d4) 16%, #0a1315), #0a1315 72%);
   }
   .face svg {
     position: relative;
     width: 46%;
     height: auto;
-    fill: var(--accent);
+    fill: var(--c, var(--accent));
   }
   /* Sombra en el suelo: se encoge cuando el badge sube. */
   .badge__shadow {
