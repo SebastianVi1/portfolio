@@ -1,0 +1,71 @@
+---
+import { copy, stack, type Lang } from '../i18n/content';
+import { GITHUB, LINKEDIN } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = copy[lang].about;
+---
+
+<section class="section" id="about">
+  <div class="container about">
+    <div class="about__text">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2>{t.title}</h2>
+      {t.paragraphs.map((p) => <p>{p}</p>)}
+      <p class="about__links">
+        <a class="btn btn--ghost btn--sm" href={GITHUB} target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn btn--ghost btn--sm" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn ↗</a>
+      </p>
+    </div>
+    <div class="about__stack">
+      <h3>{t.stackTitle}</h3>
+      <ul class="tags">
+        {stack.map((s) => <li class="tag">{s}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: start;
+  }
+  .about__text {
+    display: grid;
+    gap: 18px;
+  }
+  .about__text h2 {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+  }
+  .about__text p:not(.eyebrow):not(.about__links) {
+    color: var(--muted);
+    font-size: 1.08rem;
+  }
+  .about__links {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .about__stack {
+    display: grid;
+    gap: 16px;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .about__stack h3 {
+    font-size: 1.15rem;
+  }
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

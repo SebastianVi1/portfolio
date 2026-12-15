@@ -1,0 +1,51 @@
+---
+import ConstruxFeature from './ConstruxFeature.astro';
+import ProjectCard from './ProjectCard.astro';
+import { others } from '../data/projects';
+import { copy, type Lang } from '../i18n/content';
+import { GITHUB } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = copy[lang].work;
+---
+
+<section class="section" id="work">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2>{t.title}</h2>
+      <p>{t.intro}</p>
+    </header>
+
+    <ConstruxFeature lang={lang} />
+
+    <h3 class="work__sub">{t.more}</h3>
+    <div class="grid">
+      {others.map((project) => <ProjectCard project={project} lang={lang} />)}
+    </div>
+
+    <p class="work__all">
+      <a class="btn btn--ghost" href={GITHUB} target="_blank" rel="noopener">{t.githubAll} ↗</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .work__sub {
+    font-size: 1.5rem;
+    margin: clamp(48px, 7vw, 80px) 0 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 24px;
+  }
+  .work__all {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+  }
+</style>

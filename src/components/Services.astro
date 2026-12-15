@@ -1,0 +1,122 @@
+---
+import { copy, type Lang } from '../i18n/content';
+import { waLink } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = copy[lang].services;
+---
+
+<section class="section" id="services">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2>{t.title}</h2>
+      <p>{t.intro}</p>
+    </header>
+
+    <div class="items">
+      {
+        t.items.map((item, i) => (
+          <article class="item">
+            <span class="item__n">0{i + 1}</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <h3 class="steps__title">{t.stepsTitle}</h3>
+    <ol class="steps">
+      {
+        t.steps.map((s) => (
+          <li>
+            <h4>{s.title}</h4>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="services__cta">
+      <a class="btn btn--primary" href={waLink(lang)} target="_blank" rel="noopener">{copy[lang].hero.cta}</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 20px;
+  }
+  .item {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .item__n {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+  }
+  .item h3 {
+    font-size: 1.35rem;
+  }
+  .item p {
+    color: var(--muted);
+  }
+  .steps__title {
+    font-size: 1.5rem;
+    margin: clamp(48px, 7vw, 80px) 0 24px;
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 20px;
+    counter-reset: step;
+  }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 4px 0 0 56px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .steps h4 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+  .steps p {
+    color: var(--muted);
+  }
+  .services__cta {
+    margin-top: 48px;
+  }
+</style>

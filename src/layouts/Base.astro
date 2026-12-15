@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { copy, routes, type Lang, type RouteKey } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  title: string;
+  description: string;
+}
+
+const { lang, route, title, description } = Astro.props;
+const t = copy[lang];
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const site = Astro.site;
+const abs = (path: string) => (site ? new URL(path, site).href : undefined);
+const canonical = abs(routes[route][lang]);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#090d0e" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {site && <link rel="alternate" hreflang="es" href={abs(routes[route].es)} />}
+    {site && <link rel="alternate" hreflang="en" href={abs(routes[route].en)} />}
+    {site && <link rel="alternate" hreflang="x-default" href={abs(routes[route].es)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.nav.skip}</a>
+    <Nav lang={lang} route={route} otherHref={routes[route][other]} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

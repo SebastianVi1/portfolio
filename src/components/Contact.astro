@@ -1,0 +1,73 @@
+---
+import { copy, type Lang } from '../i18n/content';
+import { waLink, EMAIL, GITHUB, LINKEDIN } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = copy[lang].contact;
+---
+
+<section class="section" id="contact">
+  <div class="container">
+    <div class="contact">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2>{t.title}</h2>
+      <p class="contact__text">{t.text}</p>
+      <a class="btn btn--primary contact__cta" href={waLink(lang)} target="_blank" rel="noopener">{t.cta}</a>
+      <p class="contact__other">{t.other}</p>
+      <p class="contact__links">
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
+        <a href={GITHUB} target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    text-align: center;
+    padding: clamp(40px, 7vw, 80px) 24px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background:
+      radial-gradient(500px 240px at 50% 0%, rgb(25 227 212 / 0.16), transparent 70%),
+      var(--surface);
+  }
+  h2 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    max-width: 18ch;
+  }
+  .contact__text {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 48ch;
+  }
+  .contact__cta {
+    margin-top: 8px;
+    padding: 16px 32px;
+    font-size: 1.05rem;
+  }
+  .contact__other {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 16px;
+  }
+  .contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+  }
+  .contact__links a {
+    text-underline-offset: 4px;
+  }
+  .contact__links a:hover {
+    color: var(--accent);
+  }
+</style>
