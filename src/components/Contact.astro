@@ -11,11 +11,14 @@ const t = copy[lang].contact;
 
 <section class="section" id="contact">
   <div class="container">
-    <div class="contact">
-      <p class="eyebrow">{t.eyebrow}</p>
+    <div class="contact reveal">
+      <p class="eyebrow">04 — {t.eyebrow}</p>
       <h2>{t.title}</h2>
       <p class="contact__text">{t.text}</p>
-      <a class="btn btn--primary contact__cta" href={waLink(lang)} target="_blank" rel="noopener">{t.cta}</a>
+      <a class="contact__cta" href={waLink(lang)} target="_blank" rel="noopener" data-magnetic>
+        <span>{t.cta}</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
       <p class="contact__other">{t.other}</p>
       <p class="contact__links">
         <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
@@ -28,41 +31,92 @@ const t = copy[lang].contact;
 
 <style>
   .contact {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: grid;
     justify-items: center;
-    gap: 18px;
+    gap: 20px;
     text-align: center;
-    padding: clamp(40px, 7vw, 80px) 24px;
+    padding: clamp(56px, 9vw, 120px) 24px;
     border: 1px solid var(--line);
-    border-radius: 28px;
+    border-radius: 32px;
     background:
-      radial-gradient(500px 240px at 50% 0%, rgb(25 227 212 / 0.16), transparent 70%),
+      radial-gradient(640px 320px at 50% 0%, rgb(25 227 212 / 0.2), transparent 70%),
       var(--surface);
   }
+  /* Rejilla de plano que se desvanece hacia abajo. */
+  .contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(238 246 245 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(238 246 245 / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 90% at 50% 10%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 90% at 50% 10%, #000 10%, transparent 75%);
+  }
+  .contact .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .contact .eyebrow::before,
+  .contact .eyebrow::after {
+    content: '';
+    width: 36px;
+    height: 1px;
+    background: currentColor;
+  }
   h2 {
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    max-width: 18ch;
+    font-size: clamp(2.6rem, 7.4vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    max-width: 14ch;
   }
   .contact__text {
     color: var(--muted);
-    font-size: 1.1rem;
-    max-width: 48ch;
+    font-size: 1.12rem;
+    max-width: 46ch;
   }
   .contact__cta {
-    margin-top: 8px;
-    padding: 16px 32px;
-    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 20px 34px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    box-shadow: 0 18px 60px -14px rgb(25 227 212 / 0.7);
+    transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease;
+  }
+  .contact__cta:hover {
+    box-shadow: 0 24px 80px -12px rgb(25 227 212 / 0.9);
+  }
+  .contact__cta svg {
+    transition: transform 0.25s ease;
+  }
+  .contact__cta:hover svg {
+    transform: translateX(5px);
   }
   .contact__other {
     color: var(--muted);
     font-size: 0.9rem;
-    margin-top: 16px;
+    margin-top: 20px;
   }
   .contact__links {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px 24px;
+    gap: 8px 28px;
   }
   .contact__links a {
     text-underline-offset: 4px;

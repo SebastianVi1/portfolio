@@ -9,10 +9,11 @@ const { lang } = Astro.props;
 const t = copy[lang].about;
 ---
 
-<section class="section" id="about">
+<section class="section about-section" id="about">
   <div class="container about">
-    <div class="about__text">
-      <p class="eyebrow">{t.eyebrow}</p>
+    <span class="about__mark outline" aria-hidden="true">SV</span>
+    <div class="about__text reveal">
+      <p class="eyebrow">03 — {t.eyebrow}</p>
       <h2>{t.title}</h2>
       {t.paragraphs.map((p) => <p>{p}</p>)}
       <p class="about__links">
@@ -20,7 +21,7 @@ const t = copy[lang].about;
         <a class="btn btn--ghost btn--sm" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn ↗</a>
       </p>
     </div>
-    <div class="about__stack">
+    <div class="about__stack spot reveal" data-spotlight style="--d:120ms">
       <h3>{t.stackTitle}</h3>
       <ul class="tags">
         {stack.map((s) => <li class="tag">{s}</li>)}
@@ -30,18 +31,50 @@ const t = copy[lang].about;
 </section>
 
 <style>
+  .about-section {
+    overflow: clip;
+  }
   .about {
+    position: relative;
     display: grid;
     grid-template-columns: 1.3fr 1fr;
     gap: clamp(32px, 6vw, 80px);
     align-items: start;
+  }
+  /* Marca de agua enorme: firma sin competir con el texto. */
+  .about__mark {
+    position: absolute;
+    right: -2%;
+    bottom: -22%;
+    z-index: -1;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(11rem, 30vw, 26rem);
+    line-height: 0.8;
+    letter-spacing: -0.08em;
+    -webkit-text-stroke-color: rgb(25 227 212 / 0.1);
+    pointer-events: none;
+    user-select: none;
   }
   .about__text {
     display: grid;
     gap: 18px;
   }
   .about__text h2 {
-    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-size: clamp(2.4rem, 6vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .about .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .about .eyebrow::before {
+    content: '';
+    width: 36px;
+    height: 1px;
+    background: currentColor;
   }
   .about__text p:not(.eyebrow):not(.about__links) {
     color: var(--muted);
@@ -59,6 +92,16 @@ const t = copy[lang].about;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
+  }
+  .about__stack :global(.tag) {
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .about__stack :global(.tag:hover) {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
   }
   .about__stack h3 {
     font-size: 1.15rem;
