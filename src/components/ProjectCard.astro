@@ -6,13 +6,16 @@ import { copy, type Lang } from '../i18n/content';
 interface Props {
   project: Project;
   lang: Lang;
+  /** feature: ancho completo y horizontal · compact: horizontal pequeño · card: vertical estándar */
+  variant?: 'feature' | 'card' | 'compact';
+  index?: number;
 }
-const { project: p, lang } = Astro.props;
+const { project: p, lang, variant = 'card', index } = Astro.props;
 const ui = copy[lang].ui;
 const kind = p.image.kind;
 ---
 
-<article class="card">
+<article class:list={['card', 'spot', 'reveal', `card--${variant}`]} data-spotlight>
   <div
     class:list={['card__media', `card__media--${kind}`, { 'card__media--contain': p.image.fit === 'contain' }]}
     style={p.image.bg ? `background:${p.image.bg}` : undefined}
@@ -30,6 +33,7 @@ const kind = p.image.kind;
   </div>
 
   <div class="card__body">
+    {index !== undefined && <span class="card__n outline" aria-hidden="true">{String(index).padStart(2, '0')}</span>}
     <p class="card__badge">{p.badge[lang]}</p>
     <h3>{p.name}</h3>
     <p class="card__text">{p.description[lang]}</p>
@@ -62,8 +66,75 @@ const kind = p.image.kind;
     transition: transform 0.25s ease, border-color 0.25s ease;
   }
   .card:hover {
-    transform: translateY(-4px);
-    border-color: rgb(25 227 212 / 0.45);
+    transform: translateY(-5px);
+    border-color: rgb(25 227 212 / 0.5);
+  }
+  .card__media :global(img) {
+    transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .card:hover .card__media--screen :global(img) {
+    transform: scale(1.04);
+  }
+  .card__n {
+    position: absolute;
+    top: 14px;
+    right: 20px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.2rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    pointer-events: none;
+  }
+  .card__body {
+    position: relative;
+  }
+  .card__badge {
+    padding-right: 64px;
+  }
+  /* Horizontales: el medio ocupa la mitad y el texto va al lado. */
+  .card--feature,
+  .card--compact {
+    flex-direction: row;
+  }
+  .card--feature .card__media {
+    flex: 1.25 1 0;
+    aspect-ratio: auto;
+    min-height: 320px;
+  }
+  .card--feature .card__body {
+    flex: 1 1 0;
+    padding: clamp(24px, 3vw, 40px);
+    align-content: center;
+  }
+  .card--feature h3 {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+  }
+  .card--compact .card__media {
+    flex: 0 0 38%;
+    aspect-ratio: auto;
+    min-height: 220px;
+  }
+  .card--compact .card__body {
+    flex: 1;
+    align-content: center;
+  }
+  .card--feature .card__media--screen :global(img),
+  .card--compact .card__media--screen :global(img) {
+    position: absolute;
+    inset: 0;
+  }
+  @media (max-width: 700px) {
+    .card--feature,
+    .card--compact {
+      flex-direction: column;
+    }
+    .card--feature .card__media,
+    .card--compact .card__media {
+      flex: none;
+      aspect-ratio: 16 / 10;
+      min-height: 0;
+    }
   }
   .card__media {
     position: relative;

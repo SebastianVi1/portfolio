@@ -14,17 +14,21 @@ const t = copy[lang].work;
 
 <section class="section" id="work">
   <div class="container">
-    <header class="section__head">
-      <p class="eyebrow">{t.eyebrow}</p>
+    <header class="section__head section__head--split reveal">
+      <p class="eyebrow">01 — {t.eyebrow}</p>
       <h2>{t.title}</h2>
       <p>{t.intro}</p>
     </header>
 
-    <ConstruxFeature lang={lang} />
+    <div class="reveal">
+      <ConstruxFeature lang={lang} />
+    </div>
 
-    <h3 class="work__sub">{t.more}</h3>
+    <h3 class="work__sub reveal">{t.more}</h3>
     <div class="grid">
-      {others.map((project) => <ProjectCard project={project} lang={lang} />)}
+      {others.map((project, i) => (
+        <ProjectCard project={project} lang={lang} index={i + 2} variant={i === 0 ? 'feature' : i >= others.length - 2 ? 'compact' : 'card'} />
+      ))}
     </div>
 
     <p class="work__all">
@@ -38,10 +42,33 @@ const t = copy[lang].work;
     font-size: 1.5rem;
     margin: clamp(48px, 7vw, 80px) 0 24px;
   }
+  /* Bento de 6 columnas: 1 destacado (6) · 3 estándar (2+2+2) · 2 compactos (3+3). */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    grid-template-columns: repeat(6, 1fr);
     gap: 24px;
+  }
+  .grid :global(.card--feature) {
+    grid-column: span 6;
+  }
+  .grid :global(.card--card) {
+    grid-column: span 2;
+  }
+  .grid :global(.card--compact) {
+    grid-column: span 3;
+  }
+  @media (max-width: 1000px) {
+    .grid :global(.card--card) {
+      grid-column: span 3;
+    }
+    .grid :global(.card--card:nth-child(4)) {
+      grid-column: span 6;
+    }
+  }
+  @media (max-width: 700px) {
+    .grid :global(.card) {
+      grid-column: span 6 !important;
+    }
   }
   .work__all {
     margin-top: 40px;
