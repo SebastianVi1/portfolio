@@ -201,7 +201,6 @@ export const stack = [
   'Astro',
   'Flutter',
   'Dart',
-  'Swift',
   'PostgreSQL',
   'Docker',
   'Git',
