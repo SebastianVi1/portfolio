@@ -25,6 +25,18 @@ bun run check    # revisa tipos de Astro/TypeScript
 | Escena 3D del hero | `src/components/Hero.astro` (bloque `<script>`) |
 | Caso de estudio de Construx | `src/views/ConstruxPage.astro` |
 
+## Deploy (Cloudflare Workers)
+
+Sitio estático: `wrangler.jsonc` publica `./dist` como Workers Static Assets (no usa adaptador).
+
+| Paso | Comando |
+|---|---|
+| Build | `bun run build` |
+| Deploy | `npx wrangler deploy` |
+| Probar sin publicar | `npx wrangler deploy --dry-run` |
+
+Astro 7 exige Node 22.23.4 o superior; si el build remoto falla en la instalación o la compilación, fija la versión con la variable `NODE_VERSION`.
+
 ## Notas
 
 - El naranja (`--cx`) es **exclusivo de Construx**; el resto del sitio usa el acento turquesa.
