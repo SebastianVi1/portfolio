@@ -54,6 +54,7 @@ Una página de detalle para Construx; el resto de proyectos como tarjetas.
 
 - Tipografía: Space Grotesk (títulos) e Inter (texto), autoalojadas con Fontsource; son las mismas que usa la landing de Construx.
 - Hero 3D: malla de icosaedro en Three.js, carga diferida; no se monta con `prefers-reduced-motion`, ahorro de datos, menos de 4 núcleos o menos de 4 GB de RAM (queda el resplandor estático).
+- Morfado de la escena: al pasar el puntero por un marco del hero (creditdaniela, JCMF, Calm Mind) la malla se transforma en moneda, torre u orbe con ondas, y vuelve a la esfera al salir. Solo con puntero real (no en táctil) y solo si la escena 3D corre. Mantiene el turquesa: el naranja sigue siendo exclusivo de Construx.
 - WhatsApp: número de México (`+52`), confirmado; ver `src/config/site.ts`.
 - Sin dominio propio por ahora (decisión de Sebastian); el sitio se publica en la URL que dé el hosting.
 
