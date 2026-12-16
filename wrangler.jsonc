@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-sebastian-villarreal",
+  "compatibility_date": "2026-12-08",
+  // Sitio 100% estático: Astro compila a ./dist y Workers lo sirve como Static Assets (sin adaptador).
+  "assets": {
+    "directory": "./dist"
+  }
+}
