@@ -2,8 +2,6 @@
 import { copy, stack, type Lang } from '../i18n/content';
 import { GITHUB, LINKEDIN } from '../config/site';
 import { stackIcons } from '../data/stack-icons';
-import { Image } from 'astro:assets';
-import portrait from '../assets/sebas.jpeg';
 
 // Seis caras laterales por badge: forman el canto del hexágono.
 const sides = [0, 1, 2, 3, 4, 5];
@@ -20,12 +18,7 @@ const t = copy[lang].about;
     <span class="about__mark outline" aria-hidden="true">SV</span>
     <div class="about__text reveal">
       <p class="eyebrow">03 — {t.eyebrow}</p>
-      <div class="about__head">
-        <figure class="about__portrait">
-          <Image src={portrait} alt="Sebastian Villarreal" width={240} height={300} loading="lazy" />
-        </figure>
-        <h2>{t.title}</h2>
-      </div>
+      <h2>{t.title}</h2>
       {t.paragraphs.map((p) => <p>{p}</p>)}
       <p class="about__links">
         <a class="btn btn--ghost btn--sm" href={GITHUB} target="_blank" rel="noopener">GitHub ↗</a>
@@ -89,38 +82,6 @@ const t = copy[lang].about;
   .about__text {
     display: grid;
     gap: 18px;
-  }
-  /* Retrato pequeño junto al nombre: misma altura que las dos líneas del título. */
-  .about__head {
-    display: flex;
-    align-items: center;
-    gap: clamp(18px, 3vw, 28px);
-  }
-  .about__portrait {
-    position: relative;
-    flex: none;
-    width: clamp(84px, 11vw, 120px);
-    aspect-ratio: 4 / 5;
-    margin: 0;
-  }
-  /* Marco desplazado en el color de acento, detrás de la foto. */
-  .about__portrait::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    translate: 8px 8px;
-    border: 1px solid rgb(25 227 212 / 0.55);
-    border-radius: 12px;
-  }
-  .about__portrait img {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 20%;
-    border-radius: 12px;
-    border: 1px solid var(--line);
   }
   .about__text h2 {
     font-size: clamp(2.4rem, 6vw, 4.6rem);
