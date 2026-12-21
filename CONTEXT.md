@@ -17,6 +17,7 @@ Lenguaje compartido del proyecto. Si un término cambia, se actualiza aquí prim
 | **Sitio de ejemplo** | Sitio hecho para mostrar capacidades, sin cliente real. Hoy: JCMF (`jcmf-web-page-gx1u.vercel.app`). Se rotula como ejemplo. |
 | **Construx** | SaaS de administración de obras. Sebastian es co-CEO y el desarrollador de toda la plataforma. Proyecto principal del portfolio. Dominio `construxmx.com`. Su color de marca es el naranja, exclusivo de Construx. |
 | **Proyecto de ingeniería** | Producto propio o técnico (ej. Construx, Calm Mind, MagnetPlay, FNotch, stillframe). |
+| **CV** | Currículum en PDF de una página, en español e inglés. Sección propia (`#cv`) dirigida al **reclutador**. |
 
 ## Audiencias (ver ADR-0001)
 
@@ -61,5 +62,4 @@ Una página de detalle para Construx; el resto de proyectos como tarjetas.
 ## Preguntas abiertas
 
 - Servicio de formularios y herramienta de agenda (hoy el contacto es WhatsApp, email y redes).
-- CV descargable para reclutadores: Sebastian lo está rehaciendo; hasta entonces no hay botón de descarga.
 - Presupuesto de rendimiento del 3D (peso, LCP) y fallback.

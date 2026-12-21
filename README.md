@@ -20,6 +20,7 @@ bun run check    # revisa tipos de Astro/TypeScript
 |---|---|
 | Textos en español e inglés | `src/i18n/content.ts` |
 | Proyectos y sus tarjetas | `src/data/projects.ts` (imágenes en `src/assets/projects/`) |
+| CVs en PDF | `src/assets/cvs/` (si cambia un PDF, regenerar también su imagen en `preview/`) |
 | WhatsApp, email y enlaces | `src/config/site.ts` |
 | Colores y tipografía | `src/styles/global.css` |
 | Escena 3D del hero | `src/components/Hero.astro` (bloque `<script>`) |
