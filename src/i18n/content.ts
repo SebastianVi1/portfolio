@@ -2,7 +2,7 @@ export type Lang = 'es' | 'en';
 
 type Copy = {
   meta: { title: string; description: string; constructTitle: string; constructDescription: string };
-  nav: { work: string; services: string; about: string; contact: string; cta: string; skip: string; langLabel: string };
+  nav: { work: string; services: string; about: string; cv: string; contact: string; cta: string; skip: string; langLabel: string };
   hero: {
     eyebrow: string;
     title: string;
@@ -23,6 +23,15 @@ type Copy = {
     steps: { title: string; text: string }[];
   };
   about: { eyebrow: string; title: string; paragraphs: string[]; stackTitle: string };
+  cv: {
+    eyebrow: string;
+    title: string;
+    text: string;
+    open: string;
+    download: string;
+    openLabel: Record<Lang, string>;
+    downloadLabel: Record<Lang, string>;
+  };
   contact: { eyebrow: string; title: string; text: string; cta: string; other: string };
   footer: { rights: string; builtWith: string };
   ui: { visit: string; viewCode: string; caseStudy: string; back: string };
@@ -42,6 +51,7 @@ export const copy: Record<Lang, Copy> = {
       work: 'Trabajos',
       services: 'Servicios',
       about: 'Sobre mí',
+      cv: 'CV',
       contact: 'Contacto',
       cta: 'Cotizar',
       skip: 'Saltar al contenido',
@@ -100,6 +110,15 @@ export const copy: Record<Lang, Copy> = {
       ],
       stackTitle: 'Tecnologías con las que trabajo',
     },
+    cv: {
+      eyebrow: 'CV',
+      title: 'Mi currículum en una página',
+      text: 'Si estás contratando, aquí están mis proyectos, habilidades y formación. En PDF, en español o en inglés.',
+      open: 'Abrir',
+      download: 'Descargar',
+      openLabel: { es: 'Abrir el CV en español (PDF)', en: 'Abrir el CV en inglés (PDF)' },
+      downloadLabel: { es: 'Descargar el CV en español (PDF)', en: 'Descargar el CV en inglés (PDF)' },
+    },
     contact: {
       eyebrow: 'Contacto',
       title: '¿Hablamos de tu sitio web?',
@@ -123,6 +142,7 @@ export const copy: Record<Lang, Copy> = {
       work: 'Work',
       services: 'Services',
       about: 'About',
+      cv: 'CV',
       contact: 'Contact',
       cta: 'Get a quote',
       skip: 'Skip to content',
@@ -180,6 +200,15 @@ export const copy: Record<Lang, Copy> = {
         "Besides websites for businesses, I'm co-CEO and the developer of the whole Construx platform, and I build mobile and desktop apps. If you're a recruiter, the technical detail is there.",
       ],
       stackTitle: 'Technologies I work with',
+    },
+    cv: {
+      eyebrow: 'CV',
+      title: 'My résumé on one page',
+      text: "If you're hiring, here are my projects, skills and education. As a PDF, in English or Spanish.",
+      open: 'Open',
+      download: 'Download',
+      openLabel: { es: 'Open the Spanish CV (PDF)', en: 'Open the English CV (PDF)' },
+      downloadLabel: { es: 'Download the Spanish CV (PDF)', en: 'Download the English CV (PDF)' },
     },
     contact: {
       eyebrow: 'Contact',

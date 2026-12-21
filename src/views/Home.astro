@@ -5,6 +5,7 @@ import Ticker from '../components/Ticker.astro';
 import Work from '../components/Work.astro';
 import Services from '../components/Services.astro';
 import About from '../components/About.astro';
+import Cv from '../components/Cv.astro';
 import Contact from '../components/Contact.astro';
 import { copy, type Lang } from '../i18n/content';
 
@@ -21,5 +22,6 @@ const t = copy[lang].meta;
   <Work lang={lang} />
   <Services lang={lang} />
   <About lang={lang} />
+  <Cv lang={lang} />
   <Contact lang={lang} />
 </Base>

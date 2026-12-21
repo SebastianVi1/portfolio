@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import { copy, type Lang } from '../i18n/content';
+import { cvs } from '../data/cvs';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = copy[lang].cv;
+// El CV en el idioma de la página va primero y con su hoja al frente.
+const order: Lang[] = lang === 'es' ? ['es', 'en'] : ['en', 'es'];
+---
+
+<section class="section" id="cv">
+  <div class="container cv">
+    <div class="cv__text reveal">
+      <p class="eyebrow">04 — {t.eyebrow}</p>
+      <h2>{t.title}</h2>
+      <p class="cv__intro">{t.text}</p>
+      <ul class="cv__list">
+        {
+          order.map((l, i) => (
+            <li class:list={['cv__row', { 'cv__row--other': i > 0 }]}>
+              <span class="cv__lang" lang={l}>{cvs[l].name}</span>
+              <a class="cv__open" href={cvs[l].pdf} target="_blank" rel="noopener" aria-label={t.openLabel[l]}>
+                {t.open}
+              </a>
+              <a
+                class:list={['btn btn--sm', i === 0 ? 'btn--primary' : 'btn--ghost']}
+                href={cvs[l].pdf}
+                download={cvs[l].filename}
+                aria-label={t.downloadLabel[l]}
+              >
+                {t.download}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    {/* Decorativo: las mismas acciones están en la lista. */}
+    <div class="cv__stage reveal" style="--d:120ms" aria-hidden="true">
+      {
+        order.map((l, i) => (
+          <a
+            class:list={['sheet', i === 0 ? 'sheet--own' : 'sheet--other']}
+            href={cvs[l].pdf}
+            target="_blank"
+            rel="noopener"
+            tabindex="-1"
+          >
+            <Image src={cvs[l].preview} alt="" widths={[420, 640, 840, 1100]} sizes="(min-width: 900px) 420px, 72vw" />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .cv {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
+  }
+  .cv__stage {
+    order: -1;
+  }
+  .cv__text {
+    display: grid;
+    gap: 18px;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 36px;
+    height: 1px;
+    background: currentColor;
+  }
+  h2 {
+    font-size: clamp(2.4rem, 6vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .cv__intro {
+    color: var(--muted);
+    font-size: 1.08rem;
+    max-width: 46ch;
+  }
+
+  .cv__list {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .cv__row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cv__lang {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+  .cv__open {
+    padding-block: 10px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--muted);
+  }
+  .cv__open:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+
+  /* Las hojas asoman de una ranura: el borde inferior del escenario las recorta. */
+  .cv__stage {
+    position: relative;
+    height: clamp(380px, 44vw, 520px);
+    overflow: clip;
+    border-bottom: 1px solid rgb(238 246 245 / 0.28);
+  }
+  .sheet {
+    position: absolute;
+    top: 0;
+    left: 4%;
+    width: 78%;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 40px -6px rgb(0 0 0 / 0.7);
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), filter 0.3s ease;
+  }
+  .sheet :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .sheet--own,
+  .cv:has(.cv__row--other:is(:hover, :focus-within)) .sheet--other {
+    --x: 0%;
+    --y: 34px;
+    --r: -2deg;
+    z-index: 2;
+    filter: none;
+  }
+  .sheet--other,
+  .cv:has(.cv__row--other:is(:hover, :focus-within)) .sheet--own {
+    --x: 17%;
+    --y: 72px;
+    --r: 5deg;
+    z-index: 1;
+    filter: brightness(0.62);
+  }
+
+  @media (max-width: 860px) {
+    .cv {
+      grid-template-columns: 1fr;
+    }
+    .cv__stage {
+      order: 0;
+      height: min(96vw, 520px);
+    }
+  }
+</style>
